@@ -19,16 +19,28 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: reactivecircus/android-sdk-action@v2
-        with:
-          cmdline-tools: "latest"
-          platform: "android-28"
-          build-tools: "35.0.0"
+      - name: Set up Android SDK
+        run: |
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          export PATH="$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools:$PATH"
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            cd "$SDK_ROOT/cmdline-tools"
+            curl -fsSL -o cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q cmdtools.zip
+            mkdir -p latest
+            mv cmdline-tools/* latest/
+            rm -rf cmdtools.zip cmdline-tools
+          fi
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-28" "build-tools;34.0.0"
 
       - name: Build APK
         run: |
+          export ANDROID_SDK_ROOT="$HOME/android-sdk"
           export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-28/android.jar"
-          export PATH="$ANDROID_SDK_ROOT/build-tools/35.0.0:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+          export PATH="$ANDROID_SDK_ROOT/build-tools/34.0.0:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
           sh build-apk.sh .
 
       - name: Upload APK
