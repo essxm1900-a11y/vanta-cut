@@ -7,7 +7,7 @@ PROJECT=${1:-.}
 cd "$PROJECT"
 
 MIN_SDK=${MIN_SDK:-26}
-TARGET_SDK=${TARGET_SDK:-28}
+TARGET_SDK=${TARGET_SDK:-35}
 VERSION_CODE=${VERSION_CODE:-1}
 VERSION_NAME=${VERSION_NAME:-1.0}
 KEYSTORE=${KEYSTORE:-$HOME/.android/debug.keystore}
@@ -59,6 +59,7 @@ javac -source 8 -target 8 -bootclasspath "$CLASSPATH_JARS" -Xlint:-options \
     -d build/classes @build/sources.txt
 
 jar cf build/classes.jar -C build/classes .
+# shellcheck disable=SC2086
 d8 --min-api "$MIN_SDK" --lib "$ANDROID_JAR" --output build/dex build/classes.jar $LIB_JARS
 
 cp build/base.apk build/unsigned.apk
