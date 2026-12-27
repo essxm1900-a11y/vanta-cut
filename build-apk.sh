@@ -63,7 +63,7 @@ d8 --min-api "$MIN_SDK" --lib "$ANDROID_JAR" --output build/dex build/classes.ja
 
 cp build/base.apk build/unsigned.apk
 for dex in build/dex/classes*.dex; do
-    jar --update --file build/unsigned.apk -C build/dex "$(basename "$dex")"
+    jar uf build/unsigned.apk -C build/dex "$(basename "$dex")"
 done
 
 if [ ! -f "$KEYSTORE" ]; then
