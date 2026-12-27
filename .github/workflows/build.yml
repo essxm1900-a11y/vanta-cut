@@ -33,13 +33,14 @@ jobs:
             mv cmdline-tools/* latest/
             rm -rf cmdtools.zip cmdline-tools
           fi
+          rm -rf "$SDK_ROOT/platforms/android-35"
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-28" "build-tools;34.0.0"
+          sdkmanager "platforms;android-35" "build-tools;34.0.0"
 
       - name: Build APK
         run: |
           export ANDROID_SDK_ROOT="$HOME/android-sdk"
-          export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-28/android.jar"
+          export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
           export PATH="$ANDROID_SDK_ROOT/build-tools/34.0.0:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
           sh build-apk.sh .
 
