@@ -1,0 +1,39 @@
+name: build-apk
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reassemble source
+        run: |
+          cat source.partaa source.partab source.partac source.partad > vanta-cut-source.tar.gz
+          tar xzf vanta-cut-source.tar.gz
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-28" "build-tools;35.0.0"
+
+      - name: Build APK
+        run: |
+          export ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/android-28/android.jar"
+          export PATH="$ANDROID_SDK_ROOT/build-tools/35.0.0:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+          sh build-apk.sh .
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanta-cut-apk
+          path: build/com.vanta.cut.apk
