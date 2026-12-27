@@ -19,12 +19,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android packages
-        run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-28" "build-tools;35.0.0"
+      - uses: reactivecircus/android-sdk-action@v2
+        with:
+          cmdline-tools: "latest"
+          platform: "android-28"
+          build-tools: "35.0.0"
 
       - name: Build APK
         run: |
